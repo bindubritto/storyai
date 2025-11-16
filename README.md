@@ -1,12 +1,14 @@
-# StoryAI - Flutter App
+# StoryAI - Flutter Mobile App
 
-A modern Flutter application built with Material Design 3 standards, featuring a beautiful Hello World screen.
+A modern Flutter mobile application (Android & iOS) built with Material Design 3 standards, featuring a beautiful story generation interface.
 
 ## Features
 
 - ✅ Modern Material Design 3 UI
-- ✅ Cross-platform support (Android & iOS)
-- ✅ Responsive design
+- ✅ Native Android & iOS mobile app
+- ✅ Beautiful gradient design with interactive elements
+- ✅ Child's name input and emotion selection
+- ✅ Responsive design optimized for mobile devices
 - ✅ Clean architecture
 - ✅ Proper app configuration for both platforms
 
@@ -23,15 +25,45 @@ Before running this app, make sure you have the following installed:
 
 ### Platform-specific Requirements
 
-#### Android
-- Android Studio or VS Code with Flutter extension
-- Android SDK (API level 21 or higher)
-- Android device or emulator
+#### Android Development
+1. **Android Studio** (already installed)
+   - Open Android Studio
+   - Go through the setup wizard
+   - Install Android SDK (API level 21 or higher)
+   - Install Android SDK Platform-Tools
+   - Accept Android licenses: `flutter doctor --android-licenses`
 
-#### iOS (macOS only)
-- Xcode (latest version)
-- iOS Simulator or physical iOS device
-- CocoaPods: `sudo gem install cocoapods`
+2. **Create Android Virtual Device (AVD)**
+   - Open Android Studio
+   - Go to Tools → Device Manager
+   - Click "Create Device"
+   - Select a device (e.g., Pixel 5)
+   - Download and select a system image (e.g., Android 13)
+   - Finish setup
+
+#### iOS Development (macOS only)
+1. **Install Xcode**
+   - Open App Store (should be opening automatically)
+   - Search for "Xcode" and install (large download, ~15GB)
+   - After installation, open Xcode and accept license agreements
+
+2. **Configure Xcode**
+   ```bash
+   sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+   sudo xcodebuild -runFirstLaunch
+   ```
+
+3. **Install CocoaPods**
+   ```bash
+   sudo gem install cocoapods
+   ```
+
+4. **Install iOS Dependencies**
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
 
 ## Getting Started
 
@@ -46,26 +78,49 @@ cd storyai
 flutter pub get
 ```
 
-### 3. Run the App
+### 3. Set Up Mobile Development
 
-#### For Android:
-```bash
-flutter run
-```
-Or specify a device:
-```bash
-flutter run -d android
-```
+#### Android Setup:
+1. **Configure Android SDK** (if not already done):
+   ```bash
+   # Accept Android licenses
+   flutter doctor --android-licenses
+   ```
 
-#### For iOS:
-```bash
-flutter run -d ios
-```
+2. **Check available devices**:
+   ```bash
+   flutter devices
+   ```
 
-#### For Web:
-```bash
-flutter run -d web
-```
+3. **Run on Android**:
+   ```bash
+   # List available devices
+   flutter devices
+   
+   # Run on specific device/emulator
+   flutter run -d <device-id>
+   
+   # Or just run (will use first available device)
+   flutter run
+   ```
+
+#### iOS Setup:
+1. **Install CocoaPods dependencies**:
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
+
+2. **Open iOS Simulator**:
+   ```bash
+   open -a Simulator
+   ```
+
+3. **Run on iOS**:
+   ```bash
+   flutter run -d ios
+   ```
 
 ### 4. Build for Production
 
@@ -112,11 +167,14 @@ storyai/
 
 ## App Features
 
-### Hello World Screen
-- Clean, modern Material Design 3 interface
-- Responsive layout that works on all screen sizes
-- Interactive button with snackbar feedback
-- Proper theming with dynamic colors
+### Home Input Screen
+- Beautiful gradient card design (purple to blue)
+- Child's name input field
+- Emotion selection buttons (Happy, Sad, Curious, Excited, Tired)
+- Interactive emotion buttons with visual feedback
+- Generate story button with gradient styling
+- Form validation for name and emotion selection
+- Responsive layout optimized for mobile screens
 
 ### Architecture
 - Stateless widgets for better performance
