@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../widgets/dotted_pattern_painter.dart';
-import '../widgets/emotion_button.dart';
+import '../constants/app_constants.dart';
+import '../models/child.dart';
+import '../models/emotion.dart';
+import '../data/emotions_data.dart';
+import '../widgets/child_profile.dart';
+import '../widgets/emotion_card.dart';
 import 'story_loading_screen.dart';
 
 class HomeInputScreen extends StatefulWidget {
@@ -12,12 +16,39 @@ class HomeInputScreen extends StatefulWidget {
 
 class _HomeInputScreenState extends State<HomeInputScreen> {
   final TextEditingController _nameController = TextEditingController();
-  String? _selectedEmotion;
+  String? _selectedEmotionId;
+  String? _selectedChildId;
+
+  // In-memory child data (will be replaced with Supabase later)
+  final List<Child> _children = [
+    const Child(id: '1', name: 'Sabbir', avatar: '👦'),
+    const Child(id: '2', name: 'Emma', avatar: '👧'),
+    const Child(id: '3', name: 'Alex', avatar: '🧒'),
+  ];
+
+  final List<Emotion> _emotions = EmotionsData.getAllEmotions();
 
   @override
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  void _onChildSelected(Child child) {
+    setState(() {
+      _selectedChildId = child.id;
+      _nameController.text = child.name;
+    });
+  }
+
+  void _onAddChild() {
+    // TODO: Navigate to add child screen or show dialog
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Add child feature coming soon!'),
+        duration: Duration(seconds: 2),
+      ),
+    );
   }
 
   void _generateStory() {
@@ -30,7 +61,7 @@ class _HomeInputScreenState extends State<HomeInputScreen> {
       );
       return;
     }
-    if (_selectedEmotion == null) {
+    if (_selectedEmotionId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select how they are feeling'),
@@ -45,7 +76,7 @@ class _HomeInputScreenState extends State<HomeInputScreen> {
       MaterialPageRoute(
         builder: (context) => StoryLoadingScreen(
           childName: _nameController.text,
-          emotion: _selectedEmotion!,
+          emotion: _selectedEmotionId!,
         ),
       ),
     );
@@ -53,246 +84,204 @@ class _HomeInputScreenState extends State<HomeInputScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth = (screenWidth - (AppStyles.padding * 3)) / 2;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A1A),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'Home Input',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColors.backgroundStart,
+              AppColors.backgroundEnd,
+            ],
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () {},
-        ),
-      ),
-      body: Stack(
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
-            ),
-            child: CustomPaint(
-              painter: DottedPatternPainter(),
-              child: Container(),
-            ),
-          ),
-          Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFE8D5FF), // Light purple
-                      Color(0xFFD5E8FF), // Light blue
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Header with back button and title
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppStyles.padding,
+                  vertical: AppStyles.padding,
                 ),
-                padding: const EdgeInsets.all(28.0),
-                child: Stack(
-                  clipBehavior: Clip.none,
+                child: Row(
                   children: [
-                    // Decorative elements
-                    Positioned(
-                      top: -10,
-                      left: -10,
-                      child: Icon(
-                        Icons.star,
-                        color: Colors.yellow.shade200,
-                        size: 40,
-                      ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.pop(context),
+                      color: AppColors.textPrimary,
                     ),
-                    Positioned(
-                      top: -10,
-                      right: -10,
-                      child: Icon(
-                        Icons.cloud,
-                        color: Colors.lightBlue.shade200,
-                        size: 40,
-                      ),
-                    ),
-                    // Main content
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(height: 8),
-                        // Title
-                        const Text(
-                          'Stories of Life',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF4A2C5A), // Dark purple
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Create magical bedtime stories',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Color(0xFF7A5A8A), // Lighter purple
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        // Child's Name Input
-                        const Text(
-                          'Child\'s Name',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF4A2C5A),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _nameController,
-                          decoration: InputDecoration(
-                            hintText: 'Enter your child\'s name',
-                            hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 16,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        // Emotion Selection
-                        const Text(
-                          'How are they feeling today?',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF4A2C5A),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            EmotionButton(
-                              label: 'Happy',
-                              icon: Icons.wb_sunny,
-                              color: Colors.yellow,
-                              isSelected: _selectedEmotion == 'happy',
-                              onTap: () {
-                                setState(() {
-                                  _selectedEmotion = 'happy';
-                                });
-                              },
-                            ),
-                            EmotionButton(
-                              label: 'Sad',
-                              icon: Icons.cloud,
-                              color: Colors.lightBlue,
-                              isSelected: _selectedEmotion == 'sad',
-                              onTap: () {
-                                setState(() {
-                                  _selectedEmotion = 'sad';
-                                });
-                              },
-                            ),
-                            EmotionButton(
-                              label: 'Curious',
-                              icon: Icons.search,
-                              color: Colors.purple,
-                              isSelected: _selectedEmotion == 'curious',
-                              onTap: () {
-                                setState(() {
-                                  _selectedEmotion = 'curious';
-                                });
-                              },
-                            ),
-                            EmotionButton(
-                              label: 'Excited',
-                              icon: Icons.star,
-                              color: Colors.pink,
-                              isSelected: _selectedEmotion == 'excited',
-                              onTap: () {
-                                setState(() {
-                                  _selectedEmotion = 'excited';
-                                });
-                              },
-                            ),
-                            EmotionButton(
-                              label: 'Tired',
-                              icon: Icons.nightlight_round,
-                              color: Colors.purple.shade300,
-                              isSelected: _selectedEmotion == 'tired',
-                              onTap: () {
-                                setState(() {
-                                  _selectedEmotion = 'tired';
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 40),
-                        // Generate Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: InkWell(
-                            onTap: _generateStory,
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF9B6ED8), // Purple
-                                    Color(0xFF7B4FC8), // Darker purple
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: const Center(
-                                child: Text(
-                                  'Generate Today\'s Story',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Home Input',
+                      style: AppTextStyles.titleMedium,
                     ),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(height: 10),
+              // Child Selector (horizontal scrollable)
+              SizedBox(
+                height: 110,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppStyles.padding,
+                  ),
+                  itemCount: _children.length + 1, // +1 for Add button
+                  itemBuilder: (context, index) {
+                    if (index == _children.length) {
+                      return AddChildButton(onTap: _onAddChild);
+                    }
+                    final child = _children[index];
+                    return ChildProfile(
+                      name: child.name,
+                      avatar: child.avatar,
+                      isSelected: _selectedChildId == child.id,
+                      onTap: () => _onChildSelected(child),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: AppStyles.spacingLarge),
+              // Main content card
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppStyles.padding,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title
+                      const Text(
+                        'Stories of Life',
+                        style: AppTextStyles.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Create magical bedtime stories',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: AppStyles.spacingLarge),
+                      // Child's Name Input
+                      const Text(
+                        'Child\'s Name',
+                        style: AppTextStyles.bodyLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _nameController,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your child\'s name',
+                          hintStyle: TextStyle(
+                            color: AppColors.textLight,
+                          ),
+                          filled: true,
+                          fillColor: AppColors.cardBackground,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppStyles.borderRadius,
+                            ),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppStyles.padding,
+                            vertical: AppStyles.padding,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppStyles.spacingLarge),
+                      // Emotion Selection
+                      const Text(
+                        'How are they feeling today?',
+                        style: AppTextStyles.bodyLarge,
+                      ),
+                      const SizedBox(height: AppStyles.spacing),
+                      // Emotion Grid
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: AppStyles.spacing,
+                          mainAxisSpacing: AppStyles.spacing,
+                          childAspectRatio: 1.0,
+                        ),
+                        itemCount: _emotions.length,
+                        itemBuilder: (context, index) {
+                          final emotion = _emotions[index];
+                          return EmotionCard(
+                            emotion: emotion,
+                            isSelected: _selectedEmotionId == emotion.id,
+                            onTap: () {
+                              setState(() {
+                                _selectedEmotionId = emotion.id;
+                              });
+                            },
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppStyles.spacingLarge),
+                      // Generate Button
+                      SizedBox(
+                        width: double.infinity,
+                        child: InkWell(
+                          onTap: _generateStory,
+                          borderRadius: BorderRadius.circular(
+                            AppStyles.borderRadius,
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppColors.primaryPurple,
+                                  AppColors.primaryPurpleDark,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppStyles.borderRadius,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primaryPurple.withOpacity(0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            child: const Center(
+                              child: Text(
+                                'Generate Today\'s Story',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: MediaQuery.of(context).padding.bottom +
+                            AppStyles.spacing,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
-
